@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Premier League Season 7 - रजिस्ट्रेशन</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans Devanagari -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans Devanagari', sans-serif;
+            background-color: #07131e;
+            background-image: radial-gradient(circle at top right, #0e3a28 0%, #07131e 55%, #050c14 100%);
+            min-height: 100vh;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0c1d2c; }
+        ::-webkit-scrollbar-thumb { background: #10b981; border-radius: 9999px; }
+        @keyframes modalPop {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal { animation: modalPop 0.25s ease-out forwards; }
+        @keyframes toastSlide {
+            0% { opacity: 0; transform: translateY(-20px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-toast { animation: toastSlide 0.3s ease-out forwards; }
+        .cricket-card { transition: all 0.2s ease-in-out; }
+        .cricket-card:active:not(:disabled) { transform: scale(0.97); }
+    </style>
+</head>
+<body class="text-slate-100 antialiased pb-16">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-emerald-950/95 backdrop-blur-md border-b border-emerald-700/70 shadow-xl">
+        <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center shadow-md text-slate-950 text-lg font-bold shrink-0">
+                    <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-extrabold tracking-wide text-white leading-tight truncate">
+                        Cricket Premier League Season 7
+                    </h1>
+                    <p class="text-[11px] text-emerald-300 flex items-center gap-1.5">
+                        <span id="live-dot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="connection-status">क्रिकेट प्रीमियर लीग सीजन 7 • लाइव</span>
+                    </p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="home-btn" onclick="showScreen('home')" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-900 hover:bg-emerald-800 border border-emerald-700 text-[11px] font-bold text-emerald-100 flex items-center gap-1 transition">
+                    <i class="fa-solid fa-house"></i> होम
+                </button>
+                <button onclick="openOrganizerPanel()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-[11px] font-bold text-amber-300 flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-user-shield"></i>
+                    <span>ऑर्गेनाइज़र</span>
+                    <span id="pending-badge-header" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] leading-none font-extrabold">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-6">
+
+        <!-- Organizer Contact Banner (Always Visible) -->
+        <div class="rounded-2xl bg-gradient-to-r from-amber-500/15 via-emerald-950/80 to-amber-500/15 border border-amber-400/40 p-3.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-lg shrink-0">
+                    <i class="fa-solid fa-user-tie"></i>
+                </div>
+                <div>
+                    <p class="text-[11px] text-amber-300 font-semibold uppercase tracking-wider">टूर्नामेंट ऑर्गेनाइज़र</p>
+                    <p class="text-sm sm:text-base font-extrabold text-white">पीयूष शर्मा (Piyush Sharma)</p>
+                </div>
+            </div>
+            <div id="organizer-phone-display" class="flex items-center gap-2">
+                <!-- Populated dynamically -->
+                <span class="text-xs text-slate-300 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-xl">
+                    नंबर जल्द अपडेट होगा
+                </span>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loading-view" class="bg-slate-900/80 border border-emerald-800/60 rounded-2xl p-8 text-center shadow-xl">
+            <div class="w-12 h-12 border-4 border-emerald-500 border-t-amber-400 rounded-full animate-spin mx-auto mb-4"></div>
+            <p class="text-emerald-200 font-medium">टूर्नामेंट डेटा लोड हो रहा है...</p>
+        </div>
+
+        <!-- SCREEN 1: Main Selection Screen -->
+        <section id="screen-home" class="hidden space-y-5">
+            <div class="text-center space-y-1.5 pt-1">
+                <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
+                    10 IPL टीमें • ऑर्गेनाइज़र अप्रूवल सिस्टम
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white">
+                    अपनी भूमिका चुनें
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
+                    रजिस्ट्रेशन के बाद ऑर्गेनाइज़र (पीयूष शर्मा) को फीस पेमेंट करें। अप्रूवल मिलते ही आपकी सीट लॉक हो जाएगी।
+                </p>
+            </div>
+
+            <!-- Summary Counters -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="bg-emerald-950/70 border border-emerald-500/40 rounded-xl p-2.5">
+                    <p id="stat-available" class="text-xl font-extrabold text-emerald-400">10</p>
+                    <p class="text-[11px] font-semibold text-emerald-200">उपलब्ध टीमें</p>
+                </div>
+                <div class="bg-amber-950/60 border border-amber-500/40 rounded-xl p-2.5">
+                    <p id="stat-pending" class="text-xl font-extrabold text-amber-400">0</p>
+                    <p class="text-[11px] font-semibold text-amber-200">पेंडिंग अप्रूवल</p>
+                </div>
+                <div class="bg-rose-950/60 border border-rose-500/40 rounded-xl p-2.5">
+                    <p id="stat-locked" class="text-xl font-extrabold text-rose-400">0</p>
+                    <p class="text-[11px] font-semibold text-rose-200">लॉक्ड टीमें</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Captain Card -->
+                <button onclick="showScreen('teams')" class="cricket-card group relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 border-2 border-emerald-500/70 hover:border-amber-400 p-5 text-left shadow-xl focus:outline-none">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-13 h-13 p-3 rounded-2xl bg-amber-400 text-slate-950 flex items-center justify-center text-2xl shadow-lg">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <span class="px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-base font-extrabold shadow">
+                            ₹50
+                        </span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-white mb-1">कैप्टन (Captain)</h3>
+                    <p class="text-xs sm:text-sm text-emerald-200 mb-4">10 IPL टीमों में से अपनी पसंदीदा टीम चुनें और अप्रूवल के लिए रिक्वेस्ट भेजें।</p>
+                    <div class="flex items-center justify-between pt-3 border-t border-emerald-700/60">
+                        <span id="available-teams-badge" class="text-xs font-bold text-emerald-300">10 / 10 उपलब्ध</span>
+                        <span class="text-amber-300 font-bold text-sm flex items-center gap-1 group-hover:translate-x-1 transition">
+                            टीम चुनें <i class="fa-solid fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </button>
+
+                <!-- Player Card -->
+                <button onclick="openPlayerModal()" class="cricket-card group relative overflow-hidden rounded-2xl bg-gradient-to-br from-sky-800 via-blue-900 to-slate-900 border-2 border-sky-500/70 hover:border-amber-400 p-5 text-left shadow-xl focus:outline-none">
+                    <div class="flex items-start justify-between mb-3">
+                        <div class="w-13 h-13 p-3 rounded-2xl bg-sky-400 text-slate-950 flex items-center justify-center text-2xl shadow-lg">
+                            <i class="fa-solid fa-user-check"></i>
+                        </div>
+                        <span class="px-3.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-base font-extrabold shadow">
+                            ₹30
+                        </span>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-white mb-1">प्लेयर (Player)</h3>
+                    <p class="text-xs sm:text-sm text-sky-200 mb-4">अपना नाम व मोबाइल नंबर दर्ज करके प्लेयर रजिस्ट्रेशन रिक्वेस्ट भेजें।</p>
+                    <div class="flex items-center justify-between pt-3 border-t border-sky-700/60">
+                        <span id="registered-players-badge" class="text-xs font-bold text-sky-300">0 प्लेयर अप्रूव्ड</span>
+                        <span class="text-amber-300 font-bold text-sm flex items-center gap-1 group-hover:translate-x-1 transition">
+                            रजिस्टर करें <i class="fa-solid fa-arrow-right"></i>
+                        </span>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: Captain IPL Team Selection Grid -->
+        <section id="screen-teams" class="hidden space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-emerald-950/80 border border-emerald-800 rounded-2xl p-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                        10 IPL टीमें (कैप्टन फीस: ₹50)
+                    </h2>
+                    <p class="text-xs text-emerald-200 mt-0.5">
+                        हरी टीम पर क्लिक करके रिक्वेस्ट भेजें। ऑर्गेनाइज़र अप्रूवल के बाद टीम लॉक होगी।
+                    </p>
+                </div>
+                <button onclick="showScreen('home')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-arrow-left"></i> वापस
+                </button>
+            </div>
+
+            <!-- Color Legend -->
+            <div class="flex flex-wrap items-center gap-3 text-xs font-semibold px-1">
+                <span class="flex items-center gap-1.5 text-emerald-300">
+                    <span class="w-3 h-3 rounded-sm bg-emerald-500 inline-block"></span> उपलब्ध
+                </span>
+                <span class="flex items-center gap-1.5 text-amber-300">
+                    <span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> पेंडिंग अप्रूवल
+                </span>
+                <span class="flex items-center gap-1.5 text-rose-300">
+                    <span class="w-3 h-3 rounded-sm bg-rose-600 inline-block"></span> लॉक्ड 🔒
+                </span>
+            </div>
+
+            <!-- Teams Grid -->
+            <div id="teams-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- SCREEN 3: Organizer Admin & Approval Panel -->
+        <section id="screen-organizer" class="hidden space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-amber-950/90 to-slate-900 border border-amber-500/50 rounded-2xl p-4">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i>
+                        ऑर्गेनाइज़र पैनल (पीयूष शर्मा)
+                    </h2>
+                    <p class="text-xs text-slate-300 mt-0.5">
+                        अपना नंबर अपडेट करें और पेमेंट मिलने पर कैप्टन/प्लेयर रिक्वेस्ट अप्रूव व लॉक करें।
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="logoutOrganizer()" class="px-3 py-1.5 rounded-xl bg-rose-900/60 hover:bg-rose-800 border border-rose-500/50 text-xs font-bold text-rose-200">
+                        लॉगआउट
+                    </button>
+                    <button onclick="showScreen('home')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-white">
+                        होम
+                    </button>
+                </div>
+            </div>
+
+            <!-- Organizer Phone Settings -->
+            <div class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-4 space-y-3 shadow-lg">
+                <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-phone text-amber-400"></i>
+                    ऑर्गेनाइज़र मोबाइल नंबर (पेमेंट / संपर्क के लिए)
+                </h3>
+                <form onsubmit="saveOrganizerPhone(event)" class="flex flex-col sm:flex-row gap-2.5">
+                    <input type="tel" id="admin-org-phone" maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="अपना 10 अंकों का नंबर डालें"
+                        class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-white text-sm font-semibold">
+                    <button type="submit" id="save-org-phone-btn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shrink-0">
+                        <i class="fa-solid fa-floppy-disk mr-1"></i> नंबर सेव करें
+                    </button>
+                </form>
+                <p class="text-[11px] text-slate-400">यह नंबर सभी यूज़र्स को होम पेज और रजिस्ट्रेशन के बाद पेमेंट करने के लिए दिखाई देगा।</p>
+            </div>
+
+            <!-- Pending Captain Requests -->
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl overflow-hidden shadow-lg">
+                <div class="px-4 py-3 bg-amber-950/50 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-amber-300">
+                        <i class="fa-solid fa-crown mr-1"></i> पेंडिंग कैप्टन रिक्वेस्ट (₹50)
+                    </h3>
+                    <span id="admin-pending-cap-count" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950">0</span>
+                </div>
+                <div id="admin-pending-captains-list" class="p-4 space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+
+            <!-- Pending Player Requests -->
+            <div class="bg-slate-900/90 border border-slate-700 rounded-2xl overflow-hidden shadow-lg">
+                <div class="px-4 py-3 bg-sky-950/50 border-b border-slate-700 flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-sky-300">
+                        <i class="fa-solid fa-users mr-1"></i> पेंडिंग प्लेयर रिक्वेस्ट (₹30)
+                    </h3>
+                    <span id="admin-pending-play-count" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-sky-400 text-slate-950">0</span>
+                </div>
+                <div id="admin-pending-players-list" class="p-4 space-y-3">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Public Live Approved List Section -->
+        <section id="live-status-section" class="hidden space-y-4 pt-1">
+            <div class="bg-slate-900/85 border border-slate-700/80 rounded-2xl overflow-hidden shadow-xl">
+                <div class="bg-gradient-to-r from-emerald-950 to-slate-900 px-4 py-3 border-b border-slate-700/80 flex items-center justify-between">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-clipboard-check text-emerald-400"></i>
+                        लाइव अप्रूव्ड व लॉक्ड लिस्ट
+                    </h3>
+                    <span id="total-summary-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-900 text-emerald-200 border border-emerald-700">
+                        0 लॉक • 0 प्लेयर
+                    </span>
+                </div>
+
+                <!-- Tabs -->
+                <div class="grid grid-cols-2 border-b border-slate-700/80 bg-slate-950/40">
+                    <button id="tab-captains" onclick="switchStatusTab('captains')" class="py-3 text-xs sm:text-sm font-bold text-amber-400 border-b-2 border-amber-400 bg-emerald-950/30 transition">
+                        <i class="fa-solid fa-crown mr-1"></i> लॉक्ड टीमें (<span id="count-captains">0</span>/10)
+                    </button>
+                    <button id="tab-players" onclick="switchStatusTab('players')" class="py-3 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition">
+                        <i class="fa-solid fa-users mr-1"></i> अप्रूव्ड प्लेयर्स (<span id="count-players">0</span>)
+                    </button>
+                </div>
+
+                <div id="panel-captains" class="p-4 space-y-2.5 max-h-96 overflow-y-auto"></div>
+                <div id="panel-players" class="hidden p-4 space-y-2.5 max-h-96 overflow-y-auto"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL: Organizer PIN Login -->
+    <div id="pin-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="animate-modal w-full max-w-sm bg-slate-900 text-white rounded-2xl shadow-2xl border border-amber-500/50 overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-600 to-orange-700 px-5 py-3.5 flex items-center justify-between">
+                <h3 class="text-base font-extrabold flex items-center gap-2">
+                    <i class="fa-solid fa-lock"></i> ऑर्गेनाइज़र लॉगिन
+                </h3>
+                <button onclick="closePinModal()" class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/30 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="verifyOrganizerPin(event)" class="p-5 space-y-4">
+                <p class="text-xs text-slate-300">
+                    यह पैनल केवल ऑर्गेनाइज़र (<strong>पीयूष शर्मा</strong>) के लिए सुरक्षित है। कृपया अपना सीक्रेट PIN दर्ज करें।
+                </p>
+                <input type="password" id="org-pin-input" inputmode="numeric" maxlength="6" placeholder="सीक्रेट PIN दर्ज करें" required
+                    class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 outline-none text-center text-lg font-extrabold tracking-widest text-white">
+                <p id="pin-error" class="hidden text-xs font-semibold text-rose-400 text-center">गलत PIN! कृपया दोबारा प्रयास करें।</p>
+                <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition">
+                    पैनल खोलें
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Captain Request Form -->
+    <div id="captain-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="animate-modal w-full max-w-md bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-emerald-200">
+            <div class="bg-gradient-to-r from-emerald-800 to-emerald-950 px-5 py-4 flex items-center justify-between text-white">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">टीम रिक्वेस्ट (कैप्टन)</p>
+                    <h3 id="modal-team-name" class="text-base sm:text-lg font-extrabold leading-snug">टीम का नाम</h3>
+                </div>
+                <button onclick="closeCaptainModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="captain-form" onsubmit="submitCaptainForm(event)" class="p-5 space-y-4">
+                <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+                    <span class="text-sm font-semibold text-amber-900">कैप्टन फीस</span>
+                    <span class="text-lg font-extrabold text-orange-600">₹50</span>
+                </div>
+                <div>
+                    <label for="captain-name" class="block text-sm font-bold text-slate-700 mb-1">पूरा नाम <span class="text-rose-500">*</span></label>
+                    <input type="text" id="captain-name" required placeholder="उदाहरण: राहुल शर्मा"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-slate-900 font-medium">
+                </div>
+                <div>
+                    <label for="captain-phone" class="block text-sm font-bold text-slate-700 mb-1">मोबाइल नंबर (10 अंक) <span class="text-rose-500">*</span></label>
+                    <input type="tel" id="captain-phone" required maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-200 outline-none text-slate-900 font-medium">
+                </div>
+                <p id="captain-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+                    <i class="fa-solid fa-clock text-amber-600 mt-0.5"></i>
+                    <span>सबमिट करने के बाद आपकी रिक्वेस्ट <strong>पेंडिंग अप्रूवल</strong> में जाएगी। ऑर्गेनाइज़र (पीयूष शर्मा) को ₹50 पेमेंट करने के बाद ही टीम लॉक होगी।</span>
+                </div>
+                <button type="submit" id="captain-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-paper-plane"></i> अप्रूवल के लिए रिक्वेस्ट भेजें
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Player Request Form -->
+    <div id="player-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="animate-modal w-full max-w-md bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden border border-sky-200">
+            <div class="bg-gradient-to-r from-sky-800 to-blue-950 px-5 py-4 flex items-center justify-between text-white">
+                <div>
+                    <p class="text-[11px] uppercase tracking-wider text-sky-300 font-semibold">टूर्नामेंट एंट्री</p>
+                    <h3 class="text-lg font-extrabold leading-snug">प्लेयर रजिस्ट्रेशन</h3>
+                </div>
+                <button onclick="closePlayerModal()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="player-form" onsubmit="submitPlayerForm(event)" class="p-5 space-y-4">
+                <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5">
+                    <span class="text-sm font-semibold text-amber-900">प्लेयर फीस</span>
+                    <span class="text-lg font-extrabold text-orange-600">₹30</span>
+                </div>
+                <div>
+                    <label for="player-name" class="block text-sm font-bold text-slate-700 mb-1">पूरा नाम <span class="text-rose-500">*</span></label>
+                    <input type="text" id="player-name" required placeholder="उदाहरण: अमित वर्मा"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 outline-none text-slate-900 font-medium">
+                </div>
+                <div>
+                    <label for="player-phone" class="block text-sm font-bold text-slate-700 mb-1">मोबाइल नंबर (10 अंक) <span class="text-rose-500">*</span></label>
+                    <input type="tel" id="player-phone" required maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 अंकों का मोबाइल नंबर"
+                        class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-sky-600 focus:ring-2 focus:ring-sky-200 outline-none text-slate-900 font-medium">
+                </div>
+                <p id="player-error" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3 text-xs text-sky-900 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info text-sky-600 mt-0.5"></i>
+                    <span>सबमिट करने के बाद ऑर्गेनाइज़र (पीयूष शर्मा) को ₹30 पेमेंट करें। अप्रूवल मिलते ही आपका नाम लिस्ट में लॉक हो जाएगा।</span>
+                </div>
+                <button type="submit" id="player-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-700 hover:to-blue-800 text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-paper-plane"></i> प्लेयर रिक्वेस्ट भेजें
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Confirmation / Payment Instruction -->
+    <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="animate-modal w-full max-w-sm bg-white text-slate-900 rounded-2xl shadow-2xl overflow-hidden text-center p-6 space-y-4">
+            <div class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center text-3xl mx-auto">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <h3 class="text-xl font-extrabold text-slate-900">रिक्वेस्ट भेज दी गई है!</h3>
+            <p id="confirm-message" class="text-sm text-slate-600 leading-relaxed"></p>
+            <div id="confirm-pay-box" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-sm font-bold text-emerald-900"></div>
+            <button onclick="closeConfirmModal()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm transition">
+                ठीक है, समझ गया
+            </button>
+        </div>
+    </div>
+
+    <!-- Firebase SDK & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            runTransaction
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Exact 10 IPL Teams
+        const TEAMS = [
+            { id: 'csk',  name: 'चेन्नई सुपर किंग्स (CSK)',       icon: 'fa-crown',          accent: 'text-yellow-300' },
+            { id: 'mi',   name: 'मुंबई इंडियंस (MI)',               icon: 'fa-water',          accent: 'text-sky-300' },
+            { id: 'rcb',  name: 'रॉयल चैलेंजर्स बेंगलुरु (RCB)',   icon: 'fa-fire',           accent: 'text-rose-300' },
+            { id: 'kkr',  name: 'कोलकाता नाइट राइडर्स (KKR)',      icon: 'fa-shield-halved',  accent: 'text-purple-300' },
+            { id: 'dc',   name: 'दिल्ली कैपिटल्स (DC)',             icon: 'fa-landmark',       accent: 'text-blue-300' },
+            { id: 'srh',  name: 'सनराइजर्स हैदराबाद (SRH)',        icon: 'fa-sun',            accent: 'text-orange-300' },
+            { id: 'rr',   name: 'राजस्थान रॉयल्स (RR)',             icon: 'fa-gem',            accent: 'text-pink-300' },
+            { id: 'pbks', name: 'पंजाब किंग्स (PBKS)',             icon: 'fa-bolt',           accent: 'text-red-300' },
+            { id: 'gt',   name: 'गुजरात टाइटन्स (GT)',             icon: 'fa-bolt-lightning', accent: 'text-cyan-300' },
+            { id: 'lsg',  name: 'लखनऊ सुपर जायंट्स (LSG)',        icon: 'fa-trophy',         accent: 'text-teal-300' }
+        ];
+
+        const DEFAULT_PIN = '9811';
+
+        // Global State
+        let app, db, auth, user;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let teamsDataMap = {};     // { csk: { status: 'pending'|'approved', captainName, phone, ... } }
+        let playersList = [];      // [{ id, name, phone, status: 'pending'|'approved', fee: 30, ... }]
+        let organizerPhone = '';
+        let selectedTeam = null;
+        let isAdminLoggedIn = false;
+
+        // UI Helpers
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-600 border-emerald-400 text-white'
+                : type === 'error'
+                    ? 'bg-rose-600 border-rose-400 text-white'
+                    : 'bg-amber-500 border-amber-300 text-slate-950';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-triangle-exclamation';
+
+            toast.className = `animate-toast pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-2xl text-sm font-bold ${colors}`;
+            toast.innerHTML = `<i class="fa-solid ${icon} text-lg"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        window.showScreen = function(screen) {
+            document.getElementById('screen-home').classList.toggle('hidden', screen !== 'home');
+            document.getElementById('screen-teams').classList.toggle('hidden', screen !== 'teams');
+            document.getElementById('screen-organizer').classList.toggle('hidden', screen !== 'organizer');
+            document.getElementById('home-btn').classList.toggle('hidden', screen === 'home');
+            document.getElementById('live-status-section').classList.toggle('hidden', screen === 'organizer');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.switchStatusTab = function(tab) {
+            const isCap = tab === 'captains';
+            document.getElementById('panel-captains').classList.toggle('hidden', !isCap);
+            document.getElementById('panel-players').classList.toggle('hidden', isCap);
+            document.getElementById('tab-captains').className = isCap
+                ? 'py-3 text-xs sm:text-sm font-bold text-amber-400 border-b-2 border-amber-400 bg-emerald-950/30 transition'
+                : 'py-3 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition';
+            document.getElementById('tab-players').className = !isCap
+                ? 'py-3 text-xs sm:text-sm font-bold text-sky-400 border-b-2 border-sky-400 bg-sky-950/30 transition'
+                : 'py-3 text-xs sm:text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition';
+        };
+
+        function maskPhone(phone) {
+            if (!phone || phone.length < 10) return phone || '';
+            return phone.slice(0, 2) + 'XXXXXX' + phone.slice(8);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        function renderOrganizerPhoneBanner() {
+            const el = document.getElementById('organizer-phone-display');
+            if (organizerPhone) {
+                el.innerHTML = `
+                    <a href="tel:${escapeHtml(organizerPhone)}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-md transition">
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <span>${escapeHtml(organizerPhone)}</span>
+                    </a>
+                `;
+            } else {
+                el.innerHTML = `
+                    <span class="text-xs text-slate-300 bg-slate-800/80 border border-slate-700 px-3 py-1.5 rounded-xl">
+                        नंबर जल्द अपडेट होगा
+                    </span>
+                `;
+            }
+            const adminInput = document.getElementById('admin-org-phone');
+            if (adminInput && document.activeElement !== adminInput) {
+                adminInput.value = organizerPhone;
+            }
+        }
+
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            grid.innerHTML = '';
+
+            let available = 0, pending = 0, locked = 0;
+
+            TEAMS.forEach(team => {
+                const data = teamsDataMap[team.id];
+                const status = data ? data.status : 'available';
+
+                if (status === 'available') available++;
+                else if (status === 'pending') pending++;
+                else if (status === 'approved') locked++;
+
+                const card = document.createElement('button');
+                card.type = 'button';
+
+                if (status === 'approved') {
+                    card.disabled = true;
+                    card.className = 'w-full text-left rounded-2xl p-4 bg-slate-800/80 border-2 border-rose-500/60 opacity-90 cursor-not-allowed shadow-md flex flex-col justify-between gap-2.5';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-rose-950/80 border border-rose-500/50 text-rose-400 flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid fa-lock"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-slate-200 text-sm sm:text-base leading-tight truncate">${escapeHtml(team.name)}</h3>
+                                    <p class="text-xs text-rose-300 font-semibold mt-0.5 truncate">कैप्टन: ${escapeHtml(data.captainName)}</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">लॉक्ड 🔒</span>
+                        </div>
+                        <div class="text-[11px] text-slate-400 border-t border-slate-700/70 pt-2 flex justify-between">
+                            <span>मोबाइल: ${maskPhone(data.phone)}</span>
+                            <span class="text-rose-400 font-semibold">बुक हो चुकी है</span>
+                        </div>
+                    `;
+                } else if (status === 'pending') {
+                    card.disabled = true;
+                    card.className = 'w-full text-left rounded-2xl p-4 bg-amber-950/40 border-2 border-amber-500/60 cursor-not-allowed shadow-md flex flex-col justify-between gap-2.5';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-300 flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid fa-clock"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-amber-100 text-sm sm:text-base leading-tight truncate">${escapeHtml(team.name)}</h3>
+                                    <p class="text-xs text-amber-300 font-semibold mt-0.5 truncate">रिक्वेस्ट: ${escapeHtml(data.captainName)}</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold">पेंडिंग अप्रूवल</span>
+                        </div>
+                        <div class="text-[11px] text-amber-200/80 border-t border-amber-700/40 pt-2 flex justify-between">
+                            <span>ऑर्गेनाइज़र अप्रूवल बाकी</span>
+                            <span class="font-bold">₹50</span>
+                        </div>
+                    `;
+                } else {
+                    card.className = 'cricket-card w-full text-left rounded-2xl p-4 bg-gradient-to-br from-emerald-900/90 to-slate-900 border-2 border-emerald-500/60 hover:border-amber-400 shadow-lg flex flex-col justify-between gap-2.5 cursor-pointer';
+                    card.onclick = () => openCaptainModal(team);
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 ${team.accent} flex items-center justify-center text-base shrink-0">
+                                    <i class="fa-solid ${team.icon}"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-bold text-white text-sm sm:text-base leading-tight truncate">${escapeHtml(team.name)}</h3>
+                                    <p class="text-xs text-emerald-300 font-medium mt-0.5">अप्रूवल रिक्वेस्ट भेजें</p>
+                                </div>
+                            </div>
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[11px] font-extrabold">उपलब्ध</span>
+                        </div>
+                        <div class="text-xs text-emerald-200 border-t border-emerald-700/50 pt-2 flex justify-between font-semibold">
+                            <span>फीस: ₹50</span>
+                            <span class="text-amber-300">चुनें →</span>
+                        </div>
+                    `;
+                }
+                grid.appendChild(card);
+            });
+
+            document.getElementById('stat-available').textContent = available;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-locked').textContent = locked;
+            document.getElementById('available-teams-badge').textContent = `${available} / 10 उपलब्ध`;
+        }
+
+        function renderPublicAndAdminLists() {
+            const approvedTeams = TEAMS
+                .filter(t => teamsDataMap[t.id]?.status === 'approved')
+                .map(t => ({ ...t, ...teamsDataMap[t.id] }));
+            const pendingTeams = TEAMS
+                .filter(t => teamsDataMap[t.id]?.status === 'pending')
+                .map(t => ({ ...t, ...teamsDataMap[t.id] }));
+
+            const approvedPlayers = playersList.filter(p => p.status === 'approved');
+            const pendingPlayers = playersList.filter(p => p.status === 'pending');
+
+            // Update badges
+            document.getElementById('count-captains').textContent = approvedTeams.length;
+            document.getElementById('count-players').textContent = approvedPlayers.length;
+            document.getElementById('registered-players-badge').textContent = `${approvedPlayers.length} प्लेयर अप्रूव्ड`;
+            document.getElementById('total-summary-badge').textContent = `${approvedTeams.length} लॉक • ${approvedPlayers.length} प्लेयर`;
+
+            const totalPending = pendingTeams.length + pendingPlayers.length;
+            const headerBadge = document.getElementById('pending-badge-header');
+            headerBadge.textContent = totalPending;
+            headerBadge.classList.toggle('hidden', totalPending === 0);
+
+            document.getElementById('admin-pending-cap-count').textContent = pendingTeams.length;
+            document.getElementById('admin-pending-play-count').textContent = pendingPlayers.length;
+
+            // Public Approved Teams
+            const capPanel = document.getElementById('panel-captains');
+            if (approvedTeams.length === 0) {
+                capPanel.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs sm:text-sm">अभी तक कोई भी टीम अप्रूव/लॉक नहीं हुई है।</div>`;
+            } else {
+                capPanel.innerHTML = approvedTeams.map(item => `
+                    <div class="flex items-center justify-between gap-3 bg-slate-800/70 border border-emerald-800/50 rounded-xl p-3">
+                        <div class="min-w-0">
+                            <p class="font-bold text-white text-sm truncate">${escapeHtml(item.name)}</p>
+                            <p class="text-xs text-emerald-300 mt-0.5"><i class="fa-solid fa-crown text-amber-400 mr-1"></i>कैप्टन: <span class="font-semibold text-white">${escapeHtml(item.captainName)}</span></p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <span class="inline-block px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-300 text-[10px] font-bold">लॉक्ड 🔒</span>
+                            <p class="text-[11px] text-slate-400 mt-1">${maskPhone(item.phone)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Public Approved Players
+            const playPanel = document.getElementById('panel-players');
+            if (approvedPlayers.length === 0) {
+                playPanel.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs sm:text-sm">अभी तक कोई भी प्लेयर अप्रूव नहीं हुआ है।</div>`;
+            } else {
+                const sorted = [...approvedPlayers].sort((a, b) => (b.registeredAt || 0) - (a.registeredAt || 0));
+                playPanel.innerHTML = sorted.map((p, idx) => `
+                    <div class="flex items-center justify-between gap-3 bg-slate-800/70 border border-sky-800/50 rounded-xl p-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-8 h-8 rounded-full bg-sky-500/20 text-sky-300 font-bold text-xs flex items-center justify-center shrink-0">${sorted.length - idx}</div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-white text-sm truncate">${escapeHtml(p.name)}</p>
+                                <p class="text-xs text-slate-400">${maskPhone(p.phone)}</p>
+                            </div>
+                        </div>
+                        <span class="shrink-0 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">अप्रूव्ड ✓</span>
+                    </div>
+                `).join('');
+            }
+
+            // Admin Pending Captains
+            const adminCapEl = document.getElementById('admin-pending-captains-list');
+            if (pendingTeams.length === 0) {
+                adminCapEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-3">कोई पेंडिंग कैप्टन रिक्वेस्ट नहीं है।</p>`;
+            } else {
+                adminCapEl.innerHTML = pendingTeams.map(item => `
+                    <div class="bg-slate-950/70 border border-amber-500/40 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="font-extrabold text-amber-300 text-sm">${escapeHtml(item.name)}</p>
+                                <p class="text-xs text-white mt-0.5">नाम: <strong>${escapeHtml(item.captainName)}</strong></p>
+                                <a href="tel:${escapeHtml(item.phone)}" class="inline-flex items-center gap-1 text-xs text-emerald-400 font-bold mt-0.5">
+                                    <i class="fa-solid fa-phone"></i> ${escapeHtml(item.phone)}
+                                </a>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">₹50</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="approveTeam('${item.id}')" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-lock"></i> अप्रूव & लॉक करें
+                            </button>
+                            <button onclick="rejectTeam('${item.id}')" class="py-2 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-xmark"></i> रिजेक्ट करें
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Admin Pending Players
+            const adminPlayEl = document.getElementById('admin-pending-players-list');
+            if (pendingPlayers.length === 0) {
+                adminPlayEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-3">कोई पेंडिंग प्लेयर रिक्वेस्ट नहीं है।</p>`;
+            } else {
+                adminPlayEl.innerHTML = pendingPlayers.map(p => `
+                    <div class="bg-slate-950/70 border border-sky-500/40 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="font-extrabold text-white text-sm">${escapeHtml(p.name)}</p>
+                                <a href="tel:${escapeHtml(p.phone)}" class="inline-flex items-center gap-1 text-xs text-sky-400 font-bold mt-0.5">
+                                    <i class="fa-solid fa-phone"></i> ${escapeHtml(p.phone)}
+                                </a>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 text-xs font-extrabold">₹30</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="approvePlayer('${p.id}')" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-check"></i> अप्रूव & लॉक करें
+                            </button>
+                            <button onclick="rejectPlayer('${p.id}')" class="py-2 rounded-lg bg-rose-600/80 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center justify-center gap-1 transition">
+                                <i class="fa-solid fa-xmark"></i> रिजेक्ट करें
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Organizer Auth & Actions
+        window.openOrganizerPanel = function() {
+            if (isAdminLoggedIn) {
+                showScreen('organizer');
+            } else {
+                document.getElementById('org-pin-input').value = '';
+                document.getElementById('pin-error').classList.add('hidden');
+                document.getElementById('pin-modal').classList.remove('hidden');
+            }
+        };
+        window.closePinModal = function() {
+            document.getElementById('pin-modal').classList.add('hidden');
+        };
+        window.verifyOrganizerPin = function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('org-pin-input').value.trim();
+            if (pin === DEFAULT_PIN) {
+                isAdminLoggedIn = true;
+                closePinModal();
+                showScreen('organizer');
+                showToast('ऑर्गेनाइज़र पैनल में स्वागत है!', 'success');
+            } else {
+                document.getElementById('pin-error').classList.remove('hidden');
+            }
+        };
+        window.logoutOrganizer = function() {
+            isAdminLoggedIn = false;
+            showScreen('home');
+        };
+
+        window.saveOrganizerPhone = async function(e) {
+            e.preventDefault();
+            if (!user) return;
+            const phone = document.getElementById('admin-org-phone').value.trim().replace(/\D/g, '');
+            if (phone.length !== 10) {
+                showToast('कृपया 10 अंकों का सही मोबाइल नंबर डालें।', 'error');
+                return;
+            }
+            const btn = document.getElementById('save-org-phone-btn');
+            btn.disabled = true;
+            try {
+                const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'organizer');
+                await setDoc(settingsRef, { name: 'पीयूष शर्मा', phone, updatedAt: Date.now() });
+                showToast('ऑर्गेनाइज़र मोबाइल नंबर सेव हो गया!', 'success');
+            } catch (err) {
+                showToast('नंबर सेव करने में समस्या आई।', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.approveTeam = async function(teamId) {
+            if (!user) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'teams', teamId);
+                await updateDoc(ref, { status: 'approved', approvedAt: Date.now() });
+                showToast('टीम अप्रूव और स्थायी रूप से लॉक हो गई!', 'success');
+            } catch (err) {
+                showToast('अप्रूव करने में समस्या आई।', 'error');
+            }
+        };
+
+        window.rejectTeam = async function(teamId) {
+            if (!user) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'teams', teamId);
+                await deleteDoc(ref);
+                showToast('रिक्वेस्ट रिजेक्ट कर दी गई। टीम अब फिर से उपलब्ध है।', 'warning');
+            } catch (err) {
+                showToast('रिजेक्ट करने में समस्या आई।', 'error');
+            }
+        };
+
+        window.approvePlayer = async function(playerId) {
+            if (!user) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'players', playerId);
+                await updateDoc(ref, { status: 'approved', approvedAt: Date.now() });
+                showToast('प्लेयर अप्रूव हो गया!', 'success');
+            } catch (err) {
+                showToast('अप्रूव करने में समस्या आई।', 'error');
+            }
+        };
+
+        window.rejectPlayer = async function(playerId) {
+            if (!user) return;
+            try {
+                const ref = doc(db, 'artifacts', appId, 'public', 'data', 'players', playerId);
+                await deleteDoc(ref);
+                showToast('प्लेयर रिक्वेस्ट रिजेक्ट कर दी गई।', 'warning');
+            } catch (err) {
+                showToast('रिजेक्ट करने में समस्या आई।', 'error');
+            }
+        };
+
+        // Modals
+        window.openCaptainModal = function(team) {
+            if (teamsDataMap[team.id]) {
+                showToast('यह टीम उपलब्ध नहीं है।', 'error');
+                return;
+            }
+            selectedTeam = team;
+            document.getElementById('modal-team-name').textContent = team.name;
+            document.getElementById('captain-form').reset();
+            document.getElementById('captain-error').classList.add('hidden');
+            document.getElementById('captain-modal').classList.remove('hidden');
+        };
+        window.closeCaptainModal = () => {
+            document.getElementById('captain-modal').classList.add('hidden');
+            selectedTeam = null;
+        };
+        window.openPlayerModal = () => {
+            document.getElementById('player-form').reset();
+            document.getElementById('player-error').classList.add('hidden');
+            document.getElementById('player-modal').classList.remove('hidden');
+        };
+        window.closePlayerModal = () => document.getElementById('player-modal').classList.add('hidden');
+        window.closeConfirmModal = () => document.getElementById('confirm-modal').classList.add('hidden');
+
+        function showConfirmation(roleText, fee) {
+            const msg = document.getElementById('confirm-message');
+            const payBox = document.getElementById('confirm-pay-box');
+            msg.innerHTML = `${roleText} अब <strong>पेंडिंग अप्रूवल</strong> में है। ऑर्गेनाइज़र <strong>पीयूष शर्मा</strong> के अप्रूवल के बाद ही आपकी सीट लॉक होगी।`;
+            payBox.innerHTML = organizerPhone
+                ? `कृपया <span class="text-orange-600">₹${fee}</span> इस नंबर पर पे करें:<br><a href="tel:${escapeHtml(organizerPhone)}" class="text-lg underline">${escapeHtml(organizerPhone)}</a>`
+                : `कृपया <span class="text-orange-600">₹${fee}</span> ऑर्गेनाइज़र पीयूष शर्मा को पे करें।`;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        // Form Submissions
+        window.submitCaptainForm = async function(e) {
+            e.preventDefault();
+            if (!user || !selectedTeam) return;
+            const name = document.getElementById('captain-name').value.trim();
+            const phone = document.getElementById('captain-phone').value.trim().replace(/\D/g, '');
+            const errorEl = document.getElementById('captain-error');
+            const submitBtn = document.getElementById('captain-submit-btn');
+
+            if (name.length < 2 || phone.length !== 10) {
+                errorEl.textContent = 'कृपया सही नाम और 10 अंकों का मोबाइल नंबर दर्ज करें।';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            try {
+                const teamDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'teams', selectedTeam.id);
+                await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(teamDocRef);
+                    if (snap.exists()) throw new Error('TAKEN');
+                    transaction.set(teamDocRef, {
+                        teamId: selectedTeam.id,
+                        teamName: selectedTeam.name,
+                        captainName: name,
+                        phone: phone,
+                        fee: 50,
+                        status: 'pending',
+                        requestedAt: Date.now(),
+                        userId: user.uid
+                    });
+                });
+                const teamName = selectedTeam.name;
+                closeCaptainModal();
+                showConfirmation(`आपकी <strong>${escapeHtml(teamName)}</strong> के लिए रिक्वेस्ट`, 50);
+            } catch (err) {
+                errorEl.textContent = err.message === 'TAKEN'
+                    ? 'माफ़ कीजिए, यह टीम अभी-अभी किसी और ने बुक कर ली है।'
+                    : 'कुछ तकनीकी समस्या आई। कृपया दोबारा प्रयास करें।';
+                errorEl.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        };
+
+        window.submitPlayerForm = async function(e) {
+            e.preventDefault();
+            if (!user) return;
+            const name = document.getElementById('player-name').value.trim();
+            const phone = document.getElementById('player-phone').value.trim().replace(/\D/g, '');
+            const errorEl = document.getElementById('player-error');
+            const submitBtn = document.getElementById('player-submit-btn');
+
+            if (name.length < 2 || phone.length !== 10) {
+                errorEl.textContent = 'कृपया सही नाम और 10 अंकों का मोबाइल नंबर दर्ज करें।';
+                errorEl.classList.remove('hidden');
+                return;
+            }
+            errorEl.classList.add('hidden');
+            submitBtn.disabled = true;
+
+            try {
+                const playersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+                await addDoc(playersColRef, {
+                    name: name,
+                    phone: phone,
+                    fee: 30,
+                    status: 'pending',
+                    registeredAt: Date.now(),
+                    userId: user.uid
+                });
+                closePlayerModal();
+                showConfirmation(`<strong>${escapeHtml(name)}</strong>, आपकी प्लेयर रिक्वेस्ट`, 30);
+            } catch (err) {
+                errorEl.textContent = 'रिक्वेस्ट सेव नहीं हो पाई। कृपया दोबारा प्रयास करें।';
+                errorEl.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        };
+
+        // Initialize Firebase
+        async function initApp() {
+            try {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    user = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    user = cred.user;
+                }
+
+                document.getElementById('loading-view').classList.add('hidden');
+                document.getElementById('screen-home').classList.remove('hidden');
+                document.getElementById('live-status-section').classList.remove('hidden');
+                if (!user) return;
+
+                // Listen to Organizer settings
+                const orgRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'organizer');
+                onSnapshot(orgRef, (snap) => {
+                    organizerPhone = snap.exists() ? (snap.data().phone || '') : '';
+                    renderOrganizerPhoneBanner();
+                }, () => {});
+
+                // Listen to Teams
+                const teamsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'teams');
+                onSnapshot(teamsColRef, (snapshot) => {
+                    teamsDataMap = {};
+                    snapshot.forEach(docSnap => {
+                        teamsDataMap[docSnap.id] = docSnap.data();
+                    });
+                    renderTeams();
+                    renderPublicAndAdminLists();
+                }, () => {
+                    document.getElementById('connection-status').textContent = 'कनेक्शन में समस्या';
+                    document.getElementById('live-dot').className = 'inline-block w-2 h-2 rounded-full bg-rose-500';
+                });
+
+                // Listen to Players
+                const playersColRef = collection(db, 'artifacts', appId, 'public', 'data', 'players');
+                onSnapshot(playersColRef, (snapshot) => {
+                    playersList = [];
+                    snapshot.forEach(docSnap => {
+                        playersList.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    renderPublicAndAdminLists();
+                }, () => {});
+
+            } catch (err) {
+                document.getElementById('loading-view').innerHTML = `
+                    <div class="text-rose-400 font-bold mb-2">ऐप लोड करने में समस्या आई</div>
+                    <p class="text-xs text-slate-300">कृपया पेज को रिफ्रेश करके दोबारा प्रयास करें।</p>
+                `;
+            }
+        }
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
